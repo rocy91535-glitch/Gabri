@@ -30,8 +30,7 @@ jobs:
           f=lib/screens/home_screen.dart
           grep -q speech_recognition_error $f || sed -i "1i import 'package:speech_to_text/speech_recognition_error.dart' as stt;" $f
           echo 'allprojects { tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false } }' >> android/build.gradle.kts
-                    sed -i "s#baseUrl: 'https://www.youtube.com'#baseUrl: 'https://com.herotube.vr'#; s#origin:'https://www.youtube.com'#origin:'https://com.herotube.vr'#" lib/screens/player_screen.dart
-          flutter pub get
+                           sed -i "s#baseUrl: 'https://www.youtube.com'#baseUrl: 'https://com.herotube.vr/'#; s#origin:'https://www.youtube.com'#origin:'https://com.herotube.vr',widget_referrer:'https://com.herotube.vr/'#; s#\"https://www.youtube.com\",#\"https://com.herotube.vr/\",#; s#<head>#<head><meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">#" lib/screens/player_screen.dart android/app/src/main/kotlin/com/herotube/vr/MainActivity.kt
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
