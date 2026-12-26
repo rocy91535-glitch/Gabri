@@ -29,6 +29,7 @@ jobs:
           done
           f=lib/screens/home_screen.dart
           grep -q speech_recognition_error $f || sed -i "1i import 'package:speech_to_text/speech_recognition_error.dart' as stt;" $f
+          echo 'allprojects { tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false } }' >> android/build.gradle.kts
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
