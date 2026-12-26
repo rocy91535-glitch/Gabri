@@ -1,0 +1,37 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: |
+          if [ ! -f pubspec.yaml ]; then
+            z=$(ls *.zip 2>/dev/null | head -1)
+            [ -n "$z" ] && unzip -o "$z"
+          fi
+          cd "$(dirname "$(find . -name pubspec.yaml | head -1)")"
+          cp -r android/app/src/main /tmp/main
+          rm -rf android
+          flutter create --platforms=android --org com.herotube --project-name herotube_vr .
+          rm -rf test/widget_test.dart android/app/src/main/kotlin
+          cp -r /tmp/main/. android/app/src/main/
+          sed -i 's/com\.herotube\.herotube_vr/com.herotube.vr/g' android/app/build.gradle.kts
+          for f in lib/screens/home_screen.dart lib/screens/search_screen.dart; do
+            grep -q speech_recognition_result $f || sed -i "1i import 'package:speech_to_text/speech_recognition_result.dart' as stt;" $f
+          done
+          f=lib/screens/home_screen.dart
+          grep -q speech_recognition_error $f || sed -i "1i import 'package:speech_to_text/speech_recognition_error.dart' as stt;" $f
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeroTube-VR-apk
+          path: '**/build/app/outputs/flutter-apk/app-release.apk'
